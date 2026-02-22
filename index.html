@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vergara Family Camp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Homemade+Apple&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sepia: #f2e8cf;
+            --ink: #3d3d3d;
+            --rust: #a44a3f;
+            --forest-dark: #1a241a;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background-color: var(--forest-dark);
+            font-family: 'Courier Prime', monospace;
+            overflow: hidden;
+        }
+
+        /* SPLASH SCREEN */
+        #splash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #2d3e2d 0%, #1a241a 100%);
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; z-index: 1000; transition: opacity 1s ease;
+            color: var(--sepia); text-align: center;
+        }
+
+        .envelope-icon { font-size: 80px; margin-bottom: 20px; animation: float 3s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* JOURNEY TRANSITION */
+        #journey {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--sepia); z-index: 500;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+        .footstep { font-size: 40px; opacity: 0; margin: 10px; animation: walk 0.8s forwards; }
+        @keyframes walk { from { opacity: 0; transform: scale(0.5); } to { opacity: 0.5; transform: scale(1); } }
+
+        /* MAIN CONTENT AREA */
+        .main-wrapper {
+            display: flex; justify-content: center; align-items: center; height: 100vh;
+            background: url('https://www.transparenttextures.com/patterns/old-map.png'), var(--forest-dark);
+        }
+
+        .card {
+            width: 85%; max-width: 400px; background: var(--sepia);
+            padding: 40px 20px; border: 1px solid #d4c4a8;
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.5); text-align: center;
+            display: none; /* Hidden until splash/journey ends */
+        }
+
+        #gatekeeper { display: block; } /* First card visible after splash */
+
+        .handwritten { font-family: 'Homemade Apple', cursive; color: var(--rust); line-height: 1.5; }
+        input { width: 80%; padding: 10px; margin: 20px 0; border: none; border-bottom: 2px solid var(--ink); background: transparent; font-family: inherit; text-align: center; outline: none; }
+        button { background: var(--ink); color: white; border: none; padding: 12px 24px; cursor: pointer; font-family: 'Courier Prime'; letter-spacing: 2px; }
+
+        .countdown-box { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; border-top: 1px solid #ccc; padding-top: 15px; }
+        .time { font-size: 1.1rem; font-weight: bold; display: block; color: var(--rust); }
+        .tent-note { background: rgba(164, 74, 63, 0.1); padding: 10px; border-left: 4px solid var(--rust); font-size: 0.85rem; text-align: left; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="splash" onclick="closeSplash()">
+        <div class="envelope-icon">✉️</div>
+        <p class="handwritten" style="font-size: 1.5rem;">An invitation for the Vergara Family...</p>
+        <p style="font-size: 0.8rem; letter-spacing: 3px; margin-top: 20px;">[ CLICK TO OPEN ]</p>
+    </div>
+
+    <div id="journey">
+        <div id="step-container"></div>
+        <p class="handwritten">Finding our way to the campsite...</p>
+    </div>
+
+    <div class="main-wrapper">
+        <div id="gatekeeper" class="card">
+            <h3 style="letter-spacing: 2px;">IDENTIFICATION</h3>
+            <p>To view the details, please answer:</p>
+            <p><strong>Who is the Agimat of Brgy. Kanluran?</strong></p>
+            <input type="text" id="answerInput" placeholder="Enter name...">
+            <br>
+            <button onclick="startJourney()">CONFIRM</button>
+        </div>
+
+        <div id="invitation" class="card">
+            <p class="handwritten">Gather 'round the fire...</p>
+            <h2 style="margin: 5px 0;">CAMPING</h2>
+            <p style="font-size: 0.9rem; color: #666;">MARCH 15, 2026 | BALAI GOLAI</p>
+            
+            <div class="countdown-box">
+                <div><span class="time" id="days">0</span>Days</div>
+                <div><span class="time" id="hours">0</span>Hrs</div>
+                <div><span class="time" id="mins">0</span>Min</div>
+                <div><span class="time" id="secs">0</span>Sec</div>
+            </div>
+
+            <div class="tent-note">
+                <strong>📍 Note for the Family:</strong><br>
+                To keep it classic, please <strong>bring your own tent</strong> and bedding. We'll provide the s'mores and memories!
+            </div>
+            
+            <p class="handwritten" style="margin-top:20px;">Safe travels, see you soon!</p>
+        </div>
+    </div>
+
+    <script>
+        // 1. Close Splash Screen
+        function closeSplash() {
+            document.getElementById("splash").style.opacity = "0";
+            setTimeout(() => {
+                document.getElementById("splash").style.display = "none";
+            }, 1000);
+        }
+
+        // 2. Verification and Footstep Journey
+        function startJourney() {
+            const val = document.getElementById("answerInput").value.toLowerCase().replace(/\s/g, '');
+            if (val === "bienvenidovergara" || val === "benvergara") {
+                
+                document.getElementById("gatekeeper").style.display = "none";
+                document.getElementById("journey").style.display = "flex";
+                
+                const container = document.getElementById("step-container");
+                const steps = ["👣", "👣", "👣", "👣"];
+                
+                steps.forEach((s, i) => {
+                    setTimeout(() => {
+                        const span = document.createElement("span");
+                        span.className = "footstep";
+                        span.innerHTML = s;
+                        container.appendChild(span);
+                    }, i * 600);
+                });
+
+                setTimeout(() => {
+                    document.getElementById("journey").style.display = "none";
+                    document.getElementById("invitation").style.display = "block";
+                    startCountdown();
+                }, 3200);
+
+            } else {
+                alert("That name doesn't match our records, cousin. Try again!");
+            }
+        }
+
+        // 3. Countdown Logic
+        function startCountdown() {
+            const target = new Date("March 15, 2026 00:00:00").getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const d = target - now;
+                document.getElementById("days").innerText = Math.floor(d / (1000 * 60 * 60 * 24));
+                document.getElementById("hours").innerText = Math.floor((d % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById("mins").innerText = Math.floor((d % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById("secs").innerText = Math.floor((d % (1000 * 60)) / 1000);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
