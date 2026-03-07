@@ -11,11 +11,16 @@
             --ink: #3d3d3d;
             --rust: #a44a3f;
             --forest-dark: #1a241a;
+            --wax-red: #8b0000;
         }
 
         body, html {
             margin: 0; padding: 0; height: 100%;
-            background-color: var(--forest-dark);
+            /* Background darkened to 0.7 overlay */
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('camp_bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             font-family: 'Courier Prime', monospace;
             overflow: hidden;
         }
@@ -38,31 +43,144 @@
             background: var(--sepia); z-index: 500;
             justify-content: center; align-items: center; flex-direction: column;
         }
-        .footstep { font-size: 40px; opacity: 0; margin: 10px; animation: walk 0.8s forwards; }
-        @keyframes walk { from { opacity: 0; transform: scale(0.5); } to { opacity: 0.5; transform: scale(1); } }
+    
+        .footstep { 
+            width: 45px; height: auto; opacity: 0; position: absolute; 
+            filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.4));
+            animation: walk-fade 0.8s forwards; 
+        }
+
+        @keyframes walk-fade { 0% { opacity: 0 } 100% { opacity: 0.7 } }
+
+        #step-container {
+            position: relative; width: 300px; height: 120px;
+            display: flex; align-items: center; justify-content: center;
+        }
 
         /* MAIN CONTENT AREA */
         .main-wrapper {
             display: flex; justify-content: center; align-items: center; height: 100vh;
-            background: url('https://www.transparenttextures.com/patterns/old-map.png'), var(--forest-dark);
+            background: transparent;
         }
 
         .card {
             width: 85%; max-width: 400px; background: var(--sepia);
             padding: 40px 20px; border: 1px solid #d4c4a8;
             box-shadow: 10px 10px 20px rgba(0,0,0,0.5); text-align: center;
-            display: none; /* Hidden until splash/journey ends */
+            display: none; position: relative;
         }
 
-        #gatekeeper { display: block; } /* First card visible after splash */
+        #gatekeeper { display: block; }
 
         .handwritten { font-family: 'Homemade Apple', cursive; color: var(--rust); line-height: 1.5; }
         input { width: 80%; padding: 10px; margin: 20px 0; border: none; border-bottom: 2px solid var(--ink); background: transparent; font-family: inherit; text-align: center; outline: none; }
         button { background: var(--ink); color: white; border: none; padding: 12px 24px; cursor: pointer; font-family: 'Courier Prime'; letter-spacing: 2px; }
 
-        .countdown-box { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; border-top: 1px solid #ccc; padding-top: 15px; }
-        .time { font-size: 1.1rem; font-weight: bold; display: block; color: var(--rust); }
-        .tent-note { background: rgba(164, 74, 63, 0.1); padding: 10px; border-left: 4px solid var(--rust); font-size: 0.85rem; text-align: left; margin-top: 20px; }
+        /* SCROLL STYLE */
+        #invitation {
+            width: 90%; max-width: 700px; min-height: 450px;
+            background: url('scroll.png'); 
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            margin: 0 auto; border: none; box-shadow: none;
+            padding: 150px 185px 110px 145px; 
+            display: none; position: relative; overflow: hidden;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+            box-sizing: border-box; text-align: center;
+        }
+
+        .unroll-animation {
+            display: block !important;
+            animation: unroll-scroll 2.2s cubic-bezier(0.1, 0, 0.3, 1) forwards;
+        }
+
+        @keyframes unroll-scroll {
+            0% { max-height: 60px; transform: scale(0.9); opacity: 0; }
+            100% { max-height: 1000px; transform: scale(1); opacity: 1; }
+        }
+
+        .content-fade {
+            opacity: 0; animation: fadeIn 1s ease-in forwards; animation-delay: 1.2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* WAX SEAL STYLING */
+        .seal-container {
+            margin-top: 20px; display: flex; justify-content: center;
+        }
+
+        #wax-seal {
+            width: 85px; height: 85px; background: var(--wax-red);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset 0 0 15px rgba(0,0,0,0.6);
+            border: 3px solid #700000; cursor: pointer;
+            transition: transform 0.3s ease;
+            animation: pulse-seal 2s infinite;
+        }
+
+        #wax-seal:hover { transform: scale(1.1) rotate(5deg); }
+
+        .seal-inner {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%; width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .seal-text {
+            font-size: 0.55rem; color: rgba(255, 255, 255, 0.8);
+            font-weight: bold; text-transform: uppercase; line-height: 1.2;
+        }
+
+        @keyframes pulse-seal {
+            0% { box-shadow: 0 0 0 0 rgba(139, 0, 0, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(139, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 0, 0, 0); }
+        }
+
+        /* INFO BOXES */
+        .countdown-box { 
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; 
+            margin: 15px 0; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 15px; 
+        }
+        .time { font-size: 1.2rem; font-weight: bold; display: block; color: var(--rust); }
+        .label { font-size: 0.7rem; color: var(--ink); }
+
+        .tent-note { 
+            background: rgba(164, 74, 63, 0.05); padding: 10px; 
+            border-left: 3px solid var(--rust); font-size: 0.8rem; 
+            text-align: left; margin-top: 15px; line-height: 1.4;
+        }   
+        /* Mobile Specific Styles */
+        @media (max-width: 768px) {
+            body, html {
+                /* Fixes the background "zoom" issue on mobile */
+                background-attachment: scroll; 
+            }
+
+            #invitation {
+                width: 95%;
+                /* Adjusted padding for vertical scrolls on mobile */
+                padding: 120px 60px 80px 50px; 
+                background-size: 100% 100%;
+            }
+
+            .countdown-box {
+                gap: 2px;
+            }
+
+            .time {
+                font-size: 1rem;
+            }
+
+            #wax-seal {
+                width: 70px;
+                height: 70px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -88,78 +206,100 @@
             <button onclick="startJourney()">CONFIRM</button>
         </div>
 
-        <div id="invitation" class="card">
-            <p class="handwritten">Gather 'round the fire...</p>
-            <h2 style="margin: 5px 0;">CAMPING</h2>
-            <p style="font-size: 0.9rem; color: #666;">MARCH 15, 2026 | BALAI GOLAI</p>
-            
-            <div class="countdown-box">
-                <div><span class="time" id="days">0</span>Days</div>
-                <div><span class="time" id="hours">0</span>Hrs</div>
-                <div><span class="time" id="mins">0</span>Min</div>
-                <div><span class="time" id="secs">0</span>Sec</div>
-            </div>
+        <div id="invitation">
+            <div class="content-fade">
+                <h2 style="margin: 0; font-size: 1.6rem; letter-spacing: 2px;">CAMPING</h2>
+                <p style="font-size: 0.8rem; color: #555; margin-bottom: 5px;">MARCH 15, 2026 | BALAI GOLAI</p>
+                
+                <div class="countdown-box">
+                    <div><span class="time" id="days">0</span><span class="label">Days</span></div>
+                    <div><span class="time" id="hours">0</span><span class="label">Hrs</span></div>
+                    <div><span class="time" id="mins">0</span><span class="label">Min</span></div>
+                    <div><span class="time" id="secs">0</span><span class="label">Sec</span></div>
+                </div>
 
-            <div class="tent-note">
-                <strong>📍 Note for the Family:</strong><br>
-                To keep it classic, please <strong>bring your own tent</strong> and bedding. We'll provide the s'mores and memories!
+                <div class="tent-note">
+                    <strong>📍 Note for the Family:</strong><br>
+                    To keep it classic, please <strong>bring your own tent</strong> and bedding. We'll provide the memories!
+                </div>
+                
+                <p class="handwritten" style="margin-top: 20px; font-size: 1.1rem; margin-bottom: 5px;">Safe travels, see you soon!</p>
+
+                <div class="seal-container">
+                    <div id="wax-seal" onclick="openMap()">
+                        <div class="seal-inner">
+                            <span class="seal-text">Break the Seal<br>for the Path</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            
-            <p class="handwritten" style="margin-top:20px;">Safe travels, see you soon!</p>
         </div>
     </div>
 
     <script>
-        // 1. Close Splash Screen
         function closeSplash() {
             document.getElementById("splash").style.opacity = "0";
-            setTimeout(() => {
-                document.getElementById("splash").style.display = "none";
-            }, 1000);
+            setTimeout(() => { document.getElementById("splash").style.display = "none"; }, 1000);
         }
 
-        // 2. Verification and Footstep Journey
         function startJourney() {
             const val = document.getElementById("answerInput").value.toLowerCase().replace(/\s/g, '');
             if (val === "bienvenidovergara" || val === "benvergara") {
-                
                 document.getElementById("gatekeeper").style.display = "none";
                 document.getElementById("journey").style.display = "flex";
                 
+                const leftFootImg = "leftfoot.png"; 
+                const rightFootImg = "rightfoot.png";
                 const container = document.getElementById("step-container");
-                const steps = ["👣", "👣", "👣", "👣"];
-                
-                steps.forEach((s, i) => {
+                const totalSteps = 6; 
+
+                for (let i = 0; i < totalSteps; i++) {
                     setTimeout(() => {
-                        const span = document.createElement("span");
-                        span.className = "footstep";
-                        span.innerHTML = s;
-                        container.appendChild(span);
-                    }, i * 600);
-                });
+                        const img = document.createElement("img");
+                        img.className = "footstep";
+                        img.src = (i % 2 === 0) ? leftFootImg : rightFootImg;
+                        img.style.left = (i * 50) + "px"; 
+                        img.style.top = (i % 2 === 0) ? "10px" : "60px"; 
+                        container.appendChild(img);
 
-                setTimeout(() => {
-                    document.getElementById("journey").style.display = "none";
-                    document.getElementById("invitation").style.display = "block";
-                    startCountdown();
-                }, 3200);
-
+                        if (i === totalSteps - 1) {
+                            setTimeout(() => {
+                                document.getElementById("journey").style.transition = "opacity 0.8s";
+                                document.getElementById("journey").style.opacity = "0";
+                                setTimeout(() => {
+                                    document.getElementById("journey").style.display = "none";
+                                    const invite = document.getElementById("invitation");
+                                    invite.classList.add("unroll-animation");
+                                    startCountdown();
+                                }, 800);
+                            }, 1100);
+                        }
+                    }, i * 600); 
+                }
             } else {
-                alert("That name doesn't match our records, cousin. Try again!");
+                alert("That name doesn't match our records. Try again!");
             }
         }
 
-        // 3. Countdown Logic
         function startCountdown() {
             const target = new Date("March 15, 2026 00:00:00").getTime();
             setInterval(() => {
                 const now = new Date().getTime();
                 const d = target - now;
+                if (d < 0) return;
                 document.getElementById("days").innerText = Math.floor(d / (1000 * 60 * 60 * 24));
                 document.getElementById("hours").innerText = Math.floor((d % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
                 document.getElementById("mins").innerText = Math.floor((d % (1000 * 60 * 60)) / (1000 * 60));
                 document.getElementById("secs").innerText = Math.floor((d % (1000 * 60)) / 1000);
             }, 1000);
+        }
+
+        // MAP QUEST FUNCTION
+        function openMap() {
+            const lat = 14.11948;
+            const lng = 120.94057;
+            const mapUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+            window.open(mapUrl, '_blank');
         }
     </script>
 </body>
